@@ -102,7 +102,7 @@ export function Navbar() {
                 Log in
               </Link>
               <Link className="rounded-md bg-leaf-600 px-3 py-2 font-medium text-white hover:bg-leaf-700" href="/signup">
-                Get Started
+                Sign Up
               </Link>
             </>
           ) : null}

@@ -3,7 +3,7 @@ import { maybeEnv } from "@/lib/env";
 import type { FinancialProfile, Profile, Recommendation, RiskProfile } from "@/lib/types";
 
 export const recommendationSystemPrompt =
-  "You are an AI investment assistant helping first-time Indian mutual fund investors. You provide clear, jargon-free portfolio recommendations based on the user's risk profile and financial situation. Always return a JSON object - no preamble, no markdown.";
+  "You are an AI investment assistant helping first-time Indian mutual fund investors. You provide clear, jargon-free portfolio recommendations based on the user's risk profile and financial situation. Return only raw JSON with no markdown formatting, no code fences, and no preamble. Start your response directly with { and end with }.";
 
 export function buildRecommendationPrompt(args: {
   profile: Profile;
@@ -55,25 +55,30 @@ export async function generateRecommendation(args: {
 
   const anthropic = new Anthropic({ apiKey });
   const message = await anthropic.messages.create({
-    model: "claude-sonnet-4-20250514",
+    model: "claude-sonnet-4-5",
     max_tokens: 1400,
     temperature: 0.3,
     system: recommendationSystemPrompt,
     messages: [{ role: "user", content: rawPrompt }]
   });
 
-  const rawResponse = message.content
-    .map((block) => (block.type === "text" ? block.text : ""))
-    .join("")
+  const rawText = message.content[0].type === "text"
+    ? message.content[0].text
+    : "";
+
+  const cleaned = rawText
+    .replace(/^```json\s*/i, "")
+    .replace(/^```\s*/i, "")
+    .replace(/```\s*$/i, "")
     .trim();
 
-  const parsed = JSON.parse(rawResponse) as Recommendation;
+  const parsed = JSON.parse(cleaned) as Recommendation;
   return {
     allocation: parsed.allocation,
     suitability_summary: parsed.suitability_summary,
     risk_flag: parsed.risk_flag,
     raw_prompt: rawPrompt,
-    raw_response: rawResponse
+    raw_response: rawText
   };
 }
 
@@ -91,7 +96,7 @@ export async function generateHorizonWhatIf(args: {
 
   const anthropic = new Anthropic({ apiKey });
   const message = await anthropic.messages.create({
-    model: "claude-sonnet-4-20250514",
+    model: "claude-sonnet-4-5",
     max_tokens: 240,
     temperature: 0.2,
     messages: [{ role: "user", content: prompt }]

@@ -1,14 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
-export function AuthForm({ mode }: { mode: "login" | "signup" }) {
+export function AuthForm({ mode, initialEmail = "" }: { mode: "login" | "signup"; initialEmail?: string }) {
   const router = useRouter();
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
-  const [status, setStatus] = useState<string | null>(null);
+  const [status, setStatus] = useState<React.ReactNode | null>(null);
+
+  useEffect(() => {
+    setEmail(initialEmail);
+  }, [initialEmail]);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -25,6 +30,35 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         : await supabase.auth.signInWithPassword({ email, password });
 
     if (result.error) {
+      const encodedEmail = encodeURIComponent(email.trim());
+      const message = result.error.message;
+
+      if (mode === "login" && message.includes("Invalid login credentials")) {
+        setStatus(
+          <>
+            No account found with this email. Would you like to{" "}
+            <Link className="font-semibold underline" href={`/signup?email=${encodedEmail}`}>
+              create an account instead
+            </Link>
+            ?
+          </>
+        );
+        return;
+      }
+
+      if (mode === "signup" && message.includes("User already registered")) {
+        setStatus(
+          <>
+            An account with this email already exists.{" "}
+            <Link className="font-semibold underline" href={`/login?email=${encodedEmail}`}>
+              Log in instead
+            </Link>
+            ?
+          </>
+        );
+        return;
+      }
+
       setStatus(result.error.message);
       return;
     }

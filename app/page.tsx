@@ -1,7 +1,79 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ShieldCheck, Sparkles, TrendingUp } from "lucide-react";
+import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+
+type CtaState =
+  | { status: "loading" }
+  | { status: "logged_out" }
+  | { status: "incomplete"; href: string }
+  | { status: "complete" };
+
+async function hasRecord(supabase: ReturnType<typeof createSupabaseBrowserClient>, table: string, userId: string) {
+  const { data } = await supabase.from(table).select("id").eq("user_id", userId).limit(1).maybeSingle();
+  return Boolean(data);
+}
 
 export default function LandingPage() {
+  const supabase = useMemo(() => createSupabaseBrowserClient(), []);
+  const [ctaState, setCtaState] = useState<CtaState>({ status: "loading" });
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadCtaState() {
+      const {
+        data: { user }
+      } = await supabase.auth.getUser();
+
+      if (!active) return;
+
+      if (!user) {
+        setCtaState({ status: "logged_out" });
+        return;
+      }
+
+      const [profile, financial, risk, recommendation] = await Promise.all([
+        supabase.from("profiles").select("id").eq("id", user.id).maybeSingle(),
+        hasRecord(supabase, "financial_profiles", user.id),
+        hasRecord(supabase, "risk_profiles", user.id),
+        hasRecord(supabase, "recommendations", user.id)
+      ]);
+
+      if (!active) return;
+
+      if (recommendation) {
+        setCtaState({ status: "complete" });
+        return;
+      }
+
+      if (!profile.data) {
+        setCtaState({ status: "incomplete", href: "/onboarding/profile" });
+      } else if (!financial) {
+        setCtaState({ status: "incomplete", href: "/onboarding/financial" });
+      } else if (!risk) {
+        setCtaState({ status: "incomplete", href: "/onboarding/risk" });
+      } else {
+        setCtaState({ status: "incomplete", href: "/onboarding/recommendation" });
+      }
+    }
+
+    loadCtaState();
+
+    const {
+      data: { subscription }
+    } = supabase.auth.onAuthStateChange(() => {
+      loadCtaState();
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, [supabase]);
+
   return (
     <main>
       <section className="border-b border-slate-200 bg-white">
@@ -17,12 +89,26 @@ export default function LandingPage() {
               Build a risk profile, get an AI-assisted mutual fund allocation, simulate your SIP, and keep an audit trail of how the recommendation was made.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link href="/signup" className="inline-flex items-center justify-center gap-2 rounded-md bg-leaf-600 px-5 py-3 font-semibold text-white hover:bg-leaf-700">
-                Start onboarding <ArrowRight size={18} />
-              </Link>
-              <Link href="/login" className="inline-flex items-center justify-center rounded-md border border-slate-300 px-5 py-3 font-semibold text-slate-700 hover:bg-slate-50">
-                Continue
-              </Link>
+              {ctaState.status === "loading" ? (
+                <div className="inline-flex items-center justify-center rounded-md border border-slate-200 px-5 py-3 font-semibold text-slate-500">
+                  Checking account...
+                </div>
+              ) : null}
+              {ctaState.status === "logged_out" ? (
+                <Link href="/signup" className="inline-flex items-center justify-center gap-2 rounded-md bg-leaf-600 px-5 py-3 font-semibold text-white hover:bg-leaf-700">
+                  Get Started <ArrowRight size={18} />
+                </Link>
+              ) : null}
+              {ctaState.status === "incomplete" ? (
+                <Link href={ctaState.href} className="inline-flex items-center justify-center gap-2 rounded-md bg-leaf-600 px-5 py-3 font-semibold text-white hover:bg-leaf-700">
+                  Continue Onboarding <ArrowRight size={18} />
+                </Link>
+              ) : null}
+              {ctaState.status === "complete" ? (
+                <Link href="/dashboard" className="inline-flex items-center justify-center gap-2 rounded-md bg-leaf-600 px-5 py-3 font-semibold text-white hover:bg-leaf-700">
+                  Go to Dashboard <ArrowRight size={18} />
+                </Link>
+              ) : null}
             </div>
           </div>
           <div className="rounded-lg border border-slate-200 bg-slate-50 p-5 shadow-soft">
