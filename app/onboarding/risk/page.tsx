@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, CircleDollarSign } from "lucide-react";
 import { OnboardingShell } from "@/components/onboarding-shell";
 import { riskQuestions } from "@/lib/risk";
 import type { RiskResponses } from "@/lib/types";
@@ -46,17 +47,32 @@ export default function RiskPage() {
 
   return (
     <OnboardingShell current={3} title="Understand your risk comfort" subtitle="Answer all six questions so Nivesh can compute a suitability score.">
-      <form className="space-y-5 rounded-lg border border-slate-200 bg-white p-6 shadow-soft" onSubmit={submit}>
+      <form className="n-card space-y-6" onSubmit={submit}>
         {riskQuestions.map((question, index) => (
-          <fieldset key={question.id} className="border-b border-slate-100 pb-5 last:border-b-0">
-            <legend className="text-base font-semibold text-slate-950">
+          <fieldset key={question.id} className="border-b pb-6 last:border-b-0 last:pb-0" style={{ borderColor: "var(--border)" }}>
+            <legend className="text-base font-semibold text-[color:var(--text)]">
               {index + 1}. {question.prompt}
             </legend>
             <div className="mt-3 grid gap-3">
               {question.options.map((option) => (
-                <label key={option.value} className="flex cursor-pointer items-center gap-3 rounded-md border border-slate-200 p-3 text-sm text-slate-700 hover:bg-slate-50">
+                <label
+                  key={option.value}
+                  className="flex cursor-pointer items-center gap-4 rounded-[var(--radius-ctrl)] border-[1.5px] p-4 text-sm transition"
+                  style={{
+                    background: responses[question.id] === option.value ? "var(--accent-tint)" : "var(--surface)",
+                    borderColor: responses[question.id] === option.value ? "var(--primary)" : "var(--border)",
+                    color: "var(--text)"
+                  }}
+                >
+                  <span className="flex size-[38px] shrink-0 items-center justify-center rounded-[9px]" style={{ background: "var(--accent-tint)", color: "var(--primary)" }}>
+                    <CircleDollarSign size={18} />
+                  </span>
+                  <span className="flex-1">
+                    <span className="block font-semibold">{option.label}</span>
+                    <span className="block text-[13.5px] text-[color:var(--text-2)]">Choose this if it best matches your comfort.</span>
+                  </span>
                   <input
-                    className="size-4 accent-leaf-600"
+                    className="size-4 accent-[var(--primary)]"
                     type="radio"
                     name={question.id}
                     value={option.value}
@@ -64,39 +80,43 @@ export default function RiskPage() {
                     onChange={() => setResponses((current) => ({ ...current, [question.id]: option.value }))}
                     required
                   />
-                  {option.label}
                 </label>
               ))}
             </div>
           </fieldset>
         ))}
-        {status ? <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{status}</p> : null}
-        <button className="focus-ring rounded-md bg-leaf-600 px-5 py-3 font-semibold text-white hover:bg-leaf-700" type="submit">
-          Calculate risk profile
-        </button>
+        {status ? <p className="rounded-[var(--radius-ctrl)] bg-red-50 px-4 py-3 text-sm text-[color:var(--error)]">{status}</p> : null}
+        <div className="flex items-center justify-between gap-3 border-t pt-5" style={{ borderColor: "var(--border)" }}>
+          <Link className="btn-outline" href="/onboarding/financial">
+            Back
+          </Link>
+          <button className="btn-primary" type="submit">
+            Calculate risk profile
+          </button>
+        </div>
       </form>
 
       {result ? (
-        <section className="mt-6 rounded-lg border border-slate-200 bg-white p-6 shadow-soft">
+        <section className="n-card mt-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-sm text-slate-500">Your risk profile</p>
-              <h2 className="text-2xl font-semibold capitalize text-slate-950">{result.risk_label}</h2>
+              <p className="label">Your risk profile</p>
+              <h2 className="section-h mt-1 capitalize text-[color:var(--text)]">{result.risk_label}</h2>
             </div>
-            <span className="rounded-full bg-leaf-100 px-4 py-2 text-sm font-semibold text-leaf-700">{result.risk_score}/100</span>
+            <span className="rounded-full px-4 py-2 text-sm font-semibold text-white" style={{ background: "var(--primary)" }}>{result.risk_score}/100</span>
           </div>
-          <p className="mt-4 leading-7 text-slate-700">{result.explanation}</p>
+          <p className="mt-4 leading-7 text-[color:var(--text-2)]">{result.explanation}</p>
           {result.mismatch ? (
-            <div className="mt-5 rounded-lg border border-amber-200 bg-amber-50 p-4">
+            <div className="warning-banner mt-5">
               <div className="flex gap-3">
-                <AlertTriangle className="shrink-0 text-amber-700" size={22} />
+                <AlertTriangle className="shrink-0 text-[color:var(--warning)]" size={22} />
                 <div>
-                  <h3 className="font-semibold text-amber-900">Suitability mismatch</h3>
-                  <p className="mt-1 text-sm leading-6 text-amber-900">
+                  <h3 className="font-semibold text-[#7A4A12]">Suitability mismatch</h3>
+                  <p className="mt-1 text-sm leading-6 text-[#7A4A12]">
                     You selected a long horizon but your profile is conservative. A longer horizon can support more growth assets, but only if you can tolerate temporary losses.
                   </p>
-                  <label className="mt-3 flex items-center gap-2 text-sm font-medium text-amber-950">
-                    <input className="size-4 accent-amber-700" type="checkbox" checked={acknowledged} onChange={(event) => setAcknowledged(event.target.checked)} />
+                  <label className="mt-3 flex items-center gap-2 text-sm font-semibold text-[#7A4A12]">
+                    <input className="size-4 accent-[var(--warning)]" type="checkbox" checked={acknowledged} onChange={(event) => setAcknowledged(event.target.checked)} />
                     I understand this tradeoff.
                   </label>
                 </div>
@@ -104,7 +124,7 @@ export default function RiskPage() {
             </div>
           ) : null}
           <button
-            className="focus-ring mt-5 rounded-md bg-leaf-600 px-5 py-3 font-semibold text-white hover:bg-leaf-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+            className="btn-primary mt-5"
             disabled={!canProceed()}
             onClick={() => router.push("/onboarding/recommendation")}
           >

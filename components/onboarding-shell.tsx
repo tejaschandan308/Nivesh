@@ -12,11 +12,11 @@ export function OnboardingShell({
   children: React.ReactNode;
 }) {
   return (
-    <main className="mx-auto max-w-4xl px-4 py-10">
+    <main className="mx-auto max-w-[680px] px-[clamp(16px,4vw,32px)] py-10">
       <OnboardingProgress current={current} />
-      <div className="mb-7">
-        <h1 className="text-3xl font-semibold text-slate-950">{title}</h1>
-        <p className="mt-2 text-slate-600">{subtitle}</p>
+      <div className="mb-7 text-center">
+        <h1 className="page-h text-[color:var(--text)]">{title}</h1>
+        <p className="lead mx-auto mt-3 max-w-xl">{subtitle}</p>
       </div>
       {children}
     </main>

@@ -60,31 +60,31 @@ export default function RecommendationPage() {
   return (
     <OnboardingShell current={4} title="Review your AI-assisted portfolio" subtitle="The recommendation is stored with the prompt and response for auditability.">
       {loading ? (
-        <div className="rounded-lg border border-slate-200 bg-white p-6 text-slate-600 shadow-soft">Generating your recommendation...</div>
+        <div className="n-card text-[color:var(--text-2)]">Generating your recommendation...</div>
       ) : status ? (
-        <div className="rounded-lg border border-red-200 bg-red-50 p-6 text-red-700">{status}</div>
+        <div className="n-card border-red-200 bg-red-50 text-[color:var(--error)]">{status}</div>
       ) : recommendation ? (
         <div className="space-y-6">
           {recommendation.risk_flag ? (
-            <div className="flex gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-900">
-              <AlertTriangle className="shrink-0" size={22} />
+            <div className="warning-banner flex gap-3 text-[#7A4A12]">
+              <AlertTriangle className="shrink-0 text-[color:var(--warning)]" size={22} />
               <p className="text-sm leading-6">{recommendation.risk_flag}</p>
             </div>
           ) : null}
           <AllocationCards allocation={recommendation.allocation} />
-          <section className="rounded-lg border border-slate-200 bg-white p-5">
-            <h2 className="font-semibold text-slate-950">Suitability summary</h2>
-            <p className="mt-2 leading-7 text-slate-700">{recommendation.suitability_summary}</p>
-            <p className="mt-3 text-sm text-slate-500">Allocation total: {allocationTotal}%</p>
+          <section className="n-card">
+            <h2 className="section-h text-[color:var(--text)]">Suitability summary</h2>
+            <p className="mt-2 leading-7 text-[color:var(--text-2)]">{recommendation.suitability_summary}</p>
+            <p className="mt-3 text-sm font-semibold text-[color:var(--primary)]">Allocation total: {allocationTotal}%</p>
           </section>
-          <section className="rounded-lg border border-slate-200 bg-white p-5">
+          <section className="n-card">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="font-semibold text-slate-950">What if?</h2>
-                <p className="mt-1 text-sm text-slate-600">Change the horizon to see a lightweight suitability explanation.</p>
+                <h2 className="section-h text-[color:var(--text)]">What if?</h2>
+                <p className="mt-1 text-sm text-[color:var(--text-2)]">Change the horizon to see a lightweight suitability explanation.</p>
               </div>
-              <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
-                <input className="size-4 accent-leaf-600" type="checkbox" checked={whatIfOpen} onChange={(event) => setWhatIfOpen(event.target.checked)} />
+              <label className="flex items-center gap-2 text-sm font-semibold text-[color:var(--text)]">
+                <input className="size-4 accent-[var(--primary)]" type="checkbox" checked={whatIfOpen} onChange={(event) => setWhatIfOpen(event.target.checked)} />
                 Enable
               </label>
             </div>
@@ -94,16 +94,19 @@ export default function RecommendationPage() {
                   {horizons.map((item) => (
                     <button
                       key={item}
-                      className={`focus-ring rounded-md border px-3 py-2 text-sm font-medium ${
-                        horizon === item ? "border-leaf-600 bg-leaf-50 text-leaf-700" : "border-slate-300 text-slate-700"
-                      }`}
+                      className="focus-ring min-h-11 rounded-[var(--radius-ctrl)] border px-3 py-2 text-sm font-semibold"
+                      style={{
+                        borderColor: horizon === item ? "var(--primary)" : "var(--border-input)",
+                        background: horizon === item ? "var(--accent-tint)" : "var(--surface)",
+                        color: horizon === item ? "var(--primary)" : "var(--text)"
+                      }}
                       onClick={() => setHorizon(item)}
                     >
                       {item}
                     </button>
                   ))}
                 </div>
-                <div className="mt-4 rounded-md bg-slate-50 p-4 text-sm leading-6 text-slate-700">
+                <div className="mt-4 rounded-[var(--radius-ctrl)] p-4 text-sm leading-6 text-[color:var(--text-2)]" style={{ background: "var(--bg)" }}>
                   {whatIfLoading ? (
                     <span className="inline-flex items-center gap-2"><RefreshCw className="animate-spin" size={16} /> Updating...</span>
                   ) : (
@@ -113,9 +116,14 @@ export default function RecommendationPage() {
               </div>
             ) : null}
           </section>
-          <Link className="inline-flex rounded-md bg-leaf-600 px-5 py-3 font-semibold text-white hover:bg-leaf-700" href="/onboarding/simulate">
+          <div className="flex items-center justify-between gap-3">
+            <Link className="btn-outline" href="/onboarding/risk">
+              Back
+            </Link>
+            <Link className="btn-primary" href="/onboarding/simulate">
             Continue to SIP simulation
-          </Link>
+            </Link>
+          </div>
         </div>
       ) : null}
     </OnboardingShell>

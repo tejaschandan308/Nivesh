@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { OnboardingShell } from "@/components/onboarding-shell";
 
@@ -34,23 +35,23 @@ export default function ProfilePage() {
 
   return (
     <OnboardingShell current={1} title="Tell us the basics" subtitle="This helps tune recommendations to your life stage and earning context.">
-      <form className="space-y-5 rounded-lg border border-slate-200 bg-white p-6 shadow-soft" onSubmit={submit}>
+      <form className="n-card space-y-5" onSubmit={submit}>
         <div className="grid gap-5 md:grid-cols-2">
-          <label className="block text-sm font-medium text-slate-700">
+          <label className="block text-sm font-semibold text-[color:var(--text)]">
             Full name
-            <input className="focus-ring mt-2 w-full rounded-md border border-slate-300 px-3 py-2" name="full_name" required />
+            <input className="n-input mt-2" name="full_name" required />
           </label>
-          <label className="block text-sm font-medium text-slate-700">
+          <label className="block text-sm font-semibold text-[color:var(--text)]">
             Age
-            <input className="focus-ring mt-2 w-full rounded-md border border-slate-300 px-3 py-2" name="age" type="number" min="18" max="100" required />
+            <input className="n-input mt-2" name="age" type="number" min="18" max="100" required />
           </label>
-          <label className="block text-sm font-medium text-slate-700">
+          <label className="block text-sm font-semibold text-[color:var(--text)]">
             City
-            <input className="focus-ring mt-2 w-full rounded-md border border-slate-300 px-3 py-2" name="city" required />
+            <input className="n-input mt-2" name="city" required />
           </label>
-          <label className="block text-sm font-medium text-slate-700">
+          <label className="block text-sm font-semibold text-[color:var(--text)]">
             Occupation
-            <select className="focus-ring mt-2 w-full rounded-md border border-slate-300 px-3 py-2" name="occupation" required>
+            <select className="n-input mt-2" name="occupation" required>
               <option value="salaried">Salaried</option>
               <option value="self_employed">Self employed</option>
               <option value="student">Student</option>
@@ -58,10 +59,15 @@ export default function ProfilePage() {
             </select>
           </label>
         </div>
-        {status ? <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{status}</p> : null}
-        <button className="focus-ring rounded-md bg-leaf-600 px-5 py-3 font-semibold text-white hover:bg-leaf-700" type="submit">
-          Save and continue
-        </button>
+        {status ? <p className="rounded-[var(--radius-ctrl)] bg-red-50 px-4 py-3 text-sm text-[color:var(--error)]">{status}</p> : null}
+        <div className="flex items-center justify-between gap-3 border-t pt-5" style={{ borderColor: "var(--border)" }}>
+          <Link className="btn-outline" href="/">
+            Back
+          </Link>
+          <button className="btn-primary" type="submit">
+            Continue
+          </button>
+        </div>
       </form>
     </OnboardingShell>
   );

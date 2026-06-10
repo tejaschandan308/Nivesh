@@ -87,21 +87,24 @@ export function Navbar() {
   const displayName = displayNameFrom(profile?.full_name ?? null, user?.email);
 
   return (
-    <header className="border-b border-slate-200 bg-white/90">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-        <Link href="/" className="text-xl font-semibold tracking-normal text-slate-950">
-          Nivesh
+    <header className="sticky top-0 z-10 border-b bg-white/85 backdrop-blur-md" style={{ borderColor: "var(--border)" }}>
+      <div className="page-shell flex items-center justify-between py-4">
+        <Link href="/" className="flex items-center gap-3">
+          <span className="font-accent flex size-7 items-center justify-center rounded-lg text-[17px] text-white" style={{ background: "var(--primary)" }}>
+            N
+          </span>
+          <span className="font-accent text-xl text-[color:var(--text)]">Nivesh</span>
         </Link>
         <nav className="flex items-center gap-2 text-sm">
-          <Link className="rounded-md px-3 py-2 text-slate-600 hover:bg-slate-100" href="/disclaimer">
+          <Link className="hidden min-h-11 items-center rounded-[var(--radius-ctrl)] px-3 font-medium text-[color:var(--text-2)] hover:bg-[color:var(--bg)] sm:inline-flex" href="/disclaimer">
             Disclaimer
           </Link>
           {!loading && !user ? (
             <>
-              <Link className="rounded-md px-3 py-2 text-slate-600 hover:bg-slate-100" href="/login">
-                Log in
+              <Link className="btn-outline h-11 min-h-11 px-4" href="/login">
+                Log In
               </Link>
-              <Link className="rounded-md bg-leaf-600 px-3 py-2 font-medium text-white hover:bg-leaf-700" href="/signup">
+              <Link className="btn-primary h-11 min-h-11 px-4" href="/signup">
                 Sign Up
               </Link>
             </>
@@ -109,27 +112,27 @@ export function Navbar() {
           {!loading && user ? (
             <div className="relative">
               <button
-                className="focus-ring flex items-center gap-2 rounded-md px-2 py-1.5 text-slate-700 hover:bg-slate-100"
+                className="focus-ring flex min-h-11 items-center gap-2 rounded-[var(--radius-ctrl)] px-2 text-[color:var(--text)] hover:bg-[color:var(--bg)]"
                 onClick={() => setOpen((current) => !current)}
                 type="button"
               >
-                <span className="flex size-9 items-center justify-center rounded-full bg-leaf-600 text-sm font-semibold text-white">
+                <span className="flex size-10 items-center justify-center rounded-full text-sm font-semibold text-white" style={{ background: "var(--primary)" }}>
                   {initials}
                 </span>
                 <span className="hidden max-w-36 truncate font-medium sm:inline">{displayName}</span>
-                <ChevronDown size={16} />
+                <ChevronDown className="text-[color:var(--text-2)]" size={16} />
               </button>
               {open ? (
-                <div className="absolute right-0 z-20 mt-2 w-48 rounded-lg border border-slate-200 bg-white py-2 shadow-soft">
-                  <Link className="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50" href="/dashboard" onClick={() => setOpen(false)}>
+                <div className="absolute right-0 z-20 mt-2 w-48 rounded-[var(--radius-card)] border bg-white py-2 shadow-[var(--shadow-card)]" style={{ borderColor: "var(--border)" }}>
+                  <Link className="block px-4 py-2 text-sm font-medium text-[color:var(--text)] hover:bg-[color:var(--bg)]" href="/dashboard" onClick={() => setOpen(false)}>
                     Dashboard
                   </Link>
-                  <Link className="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50" href="/profile" onClick={() => setOpen(false)}>
+                  <Link className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-[color:var(--text)] hover:bg-[color:var(--bg)]" href="/profile" onClick={() => setOpen(false)}>
                     <UserCircle size={16} />
                     Profile
                   </Link>
-                  <div className="my-2 border-t border-slate-100" />
-                  <button className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-red-700 hover:bg-red-50" onClick={logOut} type="button">
+                  <div className="my-2 border-t" style={{ borderColor: "var(--border)" }} />
+                  <button className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm font-medium text-[color:var(--error)] hover:bg-red-50" onClick={logOut} type="button">
                     <LogOut size={16} />
                     Log out
                   </button>

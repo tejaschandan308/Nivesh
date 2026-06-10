@@ -35,9 +35,9 @@ const steps: Step[] = [
 ];
 
 const riskBadgeClasses: Record<RiskLabel, string> = {
-  conservative: "bg-blue-50 text-blue-700 ring-blue-200",
-  moderate: "bg-leaf-50 text-leaf-700 ring-leaf-100",
-  aggressive: "bg-amber-50 text-amber-700 ring-amber-200"
+  conservative: "risk-badge-conservative",
+  moderate: "risk-badge-moderate",
+  aggressive: "risk-badge-aggressive"
 };
 
 function titleCase(value: string) {
@@ -124,27 +124,27 @@ export default function ProfilePage() {
   const email = user?.email || "";
 
   if (loading) {
-    return <main className="mx-auto max-w-4xl px-4 py-10 text-slate-600">Loading profile...</main>;
+    return <main className="mx-auto max-w-4xl px-[clamp(16px,4vw,32px)] py-10 text-[color:var(--text-2)]">Loading profile...</main>;
   }
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-10">
+    <main className="mx-auto max-w-4xl px-[clamp(16px,4vw,32px)] py-10">
       <div className="mb-8">
-        <p className="text-sm font-medium uppercase tracking-[0.12em] text-leaf-700">Your profile</p>
-        <h1 className="mt-2 text-3xl font-semibold text-slate-950">{fullName}</h1>
-        <p className="mt-2 text-slate-600">{email}</p>
+        <p className="label">Your profile</p>
+        <h1 className="page-h mt-2 text-[color:var(--text)]">{fullName}</h1>
+        <p className="mt-2 text-[color:var(--text-2)]">{email}</p>
       </div>
 
-      {error ? <div className="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div> : null}
+      {error ? <div className="mb-6 rounded-[var(--radius-card)] border border-red-200 bg-red-50 p-4 text-sm text-[color:var(--error)]">{error}</div> : null}
 
-      <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-soft">
+      <section className="n-card">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h2 className="text-xl font-semibold text-slate-950">Your Onboarding Status</h2>
-            <p className="mt-2 text-sm leading-6 text-slate-600">Track the records Nivesh has saved for your account.</p>
+            <h2 className="section-h text-[color:var(--text)]">Your Onboarding Status</h2>
+            <p className="mt-2 text-sm leading-6 text-[color:var(--text-2)]">Track the records Nivesh has saved for your account.</p>
           </div>
           {onboardingComplete && riskLabel ? (
-            <span className={`inline-flex rounded-full px-3 py-1 text-sm font-semibold capitalize ring-1 ${riskBadgeClasses[riskLabel]}`}>
+            <span className={`inline-flex rounded-full px-4 py-2 text-sm font-semibold capitalize ${riskBadgeClasses[riskLabel]}`}>
               {titleCase(riskLabel)}
             </span>
           ) : null}
@@ -154,12 +154,12 @@ export default function ProfilePage() {
           {steps.map((step) => {
             const complete = Boolean(status?.[step.key]);
             return (
-              <div key={step.key} className="flex items-center justify-between rounded-md border border-slate-200 p-4">
+              <div key={step.key} className="flex items-center justify-between rounded-[var(--radius-ctrl)] border p-4" style={{ borderColor: "var(--border)" }}>
                 <div className="flex items-center gap-3">
-                  <CheckCircle2 className={complete ? "text-leaf-600" : "text-slate-300"} size={20} />
-                  <span className="font-medium text-slate-800">{step.label}</span>
+                  <CheckCircle2 style={{ color: complete ? "var(--success)" : "var(--border-input)" }} size={20} />
+                  <span className="font-semibold text-[color:var(--text)]">{step.label}</span>
                 </div>
-                <span className={complete ? "text-sm font-semibold text-leaf-700" : "text-sm text-slate-500"}>
+                <span className={complete ? "text-sm font-semibold text-[color:var(--success)]" : "text-sm text-[color:var(--text-2)]"}>
                   {complete ? "Complete" : "Pending"}
                 </span>
               </div>
@@ -169,25 +169,25 @@ export default function ProfilePage() {
 
         <div className="mt-6">
           {onboardingComplete ? (
-            <Link className="inline-flex rounded-md bg-leaf-600 px-5 py-3 font-semibold text-white hover:bg-leaf-700" href="/dashboard">
+            <Link className="btn-primary" href="/dashboard">
               Go to dashboard
             </Link>
           ) : nextStep ? (
-            <Link className="inline-flex rounded-md bg-leaf-600 px-5 py-3 font-semibold text-white hover:bg-leaf-700" href={nextStep.href}>
+            <Link className="btn-primary" href={nextStep.href}>
               Continue Onboarding
             </Link>
           ) : null}
         </div>
       </section>
 
-      <section className="mt-8 rounded-lg border border-slate-200 bg-white p-6 shadow-soft">
-        <h2 className="text-xl font-semibold text-slate-950">Account</h2>
+      <section className="n-card mt-8">
+        <h2 className="section-h text-[color:var(--text)]">Account</h2>
         <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-sm text-slate-500">Email</p>
-            <p className="font-medium text-slate-800">{email}</p>
+            <p className="label">Email</p>
+            <p className="font-semibold text-[color:var(--text)]">{email}</p>
           </div>
-          <button className="inline-flex items-center justify-center gap-2 rounded-md border border-red-200 px-4 py-2 font-semibold text-red-700 hover:bg-red-50" onClick={logOut} type="button">
+          <button className="btn-outline text-[color:var(--error)]" onClick={logOut} type="button">
             <LogOut size={16} />
             Log out
           </button>

@@ -76,23 +76,23 @@ export function AuthForm({ mode, initialEmail = "" }: { mode: "login" | "signup"
   }
 
   return (
-    <div className="mx-auto max-w-md rounded-lg border border-slate-200 bg-white p-6 shadow-soft">
-      <h1 className="text-2xl font-semibold">{mode === "signup" ? "Create your account" : "Welcome back"}</h1>
+    <div className="n-card mx-auto max-w-md">
+      <h1 className="page-h text-[color:var(--text)]">{mode === "signup" ? "Create your account" : "Welcome back"}</h1>
       <form className="mt-6 space-y-4" onSubmit={submit}>
-        <label className="block text-sm font-medium text-slate-700">
+        <label className="block text-sm font-semibold text-[color:var(--text)]">
           Email
           <input
-            className="focus-ring mt-2 w-full rounded-md border border-slate-300 px-3 py-2"
+            className="n-input mt-2"
             type="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             required
           />
         </label>
-        <label className="block text-sm font-medium text-slate-700">
+        <label className="block text-sm font-semibold text-[color:var(--text)]">
           Password
           <input
-            className="focus-ring mt-2 w-full rounded-md border border-slate-300 px-3 py-2"
+            className="n-input mt-2"
             type="password"
             value={password}
             minLength={6}
@@ -100,12 +100,12 @@ export function AuthForm({ mode, initialEmail = "" }: { mode: "login" | "signup"
             required
           />
         </label>
-        {status ? <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{status}</p> : null}
-        <button className="focus-ring w-full rounded-md bg-leaf-600 px-4 py-3 font-semibold text-white hover:bg-leaf-700" type="submit">
+        {status ? <p className="rounded-[var(--radius-ctrl)] bg-red-50 px-4 py-3 text-sm text-[color:var(--error)]">{status}</p> : null}
+        <button className="btn-primary w-full" type="submit">
           {mode === "signup" ? "Sign up" : "Log in"}
         </button>
       </form>
-      <button className="focus-ring mt-3 w-full rounded-md border border-slate-300 px-4 py-3 font-semibold text-slate-700 hover:bg-slate-50" onClick={google}>
+      <button className="btn-outline mt-3 w-full" onClick={google}>
         Continue with Google
       </button>
     </div>

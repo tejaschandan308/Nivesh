@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ShieldCheck, Sparkles, TrendingUp } from "lucide-react";
+import { ArrowRight, CheckCircle2, ShieldCheck, Sparkles, TrendingUp } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 type CtaState =
@@ -76,66 +76,75 @@ export default function LandingPage() {
 
   return (
     <main>
-      <section className="border-b border-slate-200 bg-white">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 md:grid-cols-[1.1fr_0.9fr] md:py-20">
+      <section className="border-b bg-[color:var(--surface)]" style={{ borderColor: "var(--border)" }}>
+        <div className="page-shell grid gap-10 py-16 md:grid-cols-[1.05fr_0.95fr] md:py-20">
           <div className="flex flex-col justify-center">
-            <p className="mb-4 text-sm font-semibold uppercase tracking-[0.12em] text-leaf-700">
-              Mutual fund onboarding for India
+            <p className="mb-5 inline-flex w-fit rounded-full border px-4 py-2 text-sm font-semibold text-[color:var(--primary)]" style={{ background: "var(--accent-tint)", borderColor: "var(--card-border)" }}>
+              Ready in under 10 minutes
             </p>
-            <h1 className="max-w-3xl text-4xl font-semibold tracking-normal text-slate-950 sm:text-5xl">
+            <h1 className="font-accent hero-h max-w-3xl text-[color:var(--text)]">
               Nivesh helps first-time investors start with clarity.
             </h1>
-            <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-600">
+            <p className="lead mt-5 max-w-2xl">
               Build a risk profile, get an AI-assisted mutual fund allocation, simulate your SIP, and keep an audit trail of how the recommendation was made.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               {ctaState.status === "loading" ? (
-                <div className="inline-flex items-center justify-center rounded-md border border-slate-200 px-5 py-3 font-semibold text-slate-500">
+                <div className="btn-outline text-[color:var(--text-2)]">
                   Checking account...
                 </div>
               ) : null}
               {ctaState.status === "logged_out" ? (
-                <Link href="/signup" className="inline-flex items-center justify-center gap-2 rounded-md bg-leaf-600 px-5 py-3 font-semibold text-white hover:bg-leaf-700">
+                <Link href="/signup" className="btn-primary">
                   Get Started <ArrowRight size={18} />
                 </Link>
               ) : null}
               {ctaState.status === "incomplete" ? (
-                <Link href={ctaState.href} className="inline-flex items-center justify-center gap-2 rounded-md bg-leaf-600 px-5 py-3 font-semibold text-white hover:bg-leaf-700">
+                <Link href={ctaState.href} className="btn-primary">
                   Continue Onboarding <ArrowRight size={18} />
                 </Link>
               ) : null}
               {ctaState.status === "complete" ? (
-                <Link href="/dashboard" className="inline-flex items-center justify-center gap-2 rounded-md bg-leaf-600 px-5 py-3 font-semibold text-white hover:bg-leaf-700">
+                <Link href="/dashboard" className="btn-primary">
                   Go to Dashboard <ArrowRight size={18} />
                 </Link>
               ) : null}
             </div>
+            <p className="mt-5 flex items-center gap-2 text-sm font-medium text-[color:var(--text-2)]">
+              <CheckCircle2 size={17} className="text-[color:var(--success)]" />
+              Educational guidance with transparent recommendation history.
+            </p>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-slate-50 p-5 shadow-soft">
-            <div className="rounded-md bg-white p-5">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+          <div className="hidden md:block">
+            <div className="n-card">
+              <div className="flex items-center justify-between border-b pb-5" style={{ borderColor: "var(--border)" }}>
                 <div>
-                  <p className="text-sm text-slate-500">Suggested SIP</p>
-                  <p className="text-3xl font-semibold">Rs.10,000</p>
+                  <p className="label">Your Portfolio</p>
+                  <p className="mt-1 text-2xl font-semibold text-[color:var(--text)]">Moderate growth</p>
                 </div>
-                <span className="rounded-full bg-leaf-100 px-3 py-1 text-sm font-medium text-leaf-700">
+                <span className="risk-badge-moderate rounded-full px-4 py-2 text-sm font-semibold">
                   Moderate
                 </span>
               </div>
-              <div className="mt-5 space-y-4">
+              <div className="mt-6 h-3 overflow-hidden rounded-full bg-[color:var(--border)]">
+                <div className="flex h-full">
+                  <span className="h-full w-[40%] bg-[color:var(--primary)]" />
+                  <span className="h-full w-[30%] bg-[color:var(--accent)]" />
+                  <span className="h-full w-[30%] bg-[color:var(--success)]" />
+                </div>
+              </div>
+              <div className="mt-6 space-y-4">
                 {[
                   ["Large Cap Index", 40],
                   ["Flexi Cap", 30],
                   ["Short Duration Debt", 30]
                 ].map(([label, value]) => (
-                  <div key={label as string}>
-                    <div className="mb-2 flex justify-between text-sm">
-                      <span>{label}</span>
-                      <span className="font-medium">{value}%</span>
+                  <div key={label as string} className="rounded-[var(--radius-ctrl)] border p-4" style={{ borderColor: "var(--border)" }}>
+                    <div className="flex justify-between gap-4 text-sm">
+                      <span className="font-semibold text-[color:var(--text)]">{label}</span>
+                      <span className="font-semibold text-[color:var(--primary)]">{value}%</span>
                     </div>
-                    <div className="h-2 rounded-full bg-slate-100">
-                      <div className="h-2 rounded-full bg-leaf-500" style={{ width: `${value}%` }} />
-                    </div>
+                    <p className="mt-1 text-xs text-[color:var(--text-2)]">Illustrative mutual fund category</p>
                   </div>
                 ))}
               </div>
@@ -143,16 +152,18 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
-      <section className="mx-auto grid max-w-6xl gap-4 px-4 py-10 md:grid-cols-3">
+      <section className="page-shell grid gap-4 py-10 md:grid-cols-3">
         {[
           [ShieldCheck, "Risk-first", "Questionnaire-driven scoring keeps suitability visible before allocation."],
           [Sparkles, "AI-assisted", "Claude generates plain-English portfolio rationale with raw prompts stored."],
           [TrendingUp, "SIP-ready", "Real-time SIP simulation helps investors understand long-term outcomes."]
         ].map(([Icon, title, body]) => (
-          <div key={title as string} className="rounded-lg border border-slate-200 bg-white p-5">
-            <Icon className="mb-4 text-leaf-700" size={24} />
-            <h2 className="text-lg font-semibold">{title as string}</h2>
-            <p className="mt-2 text-sm leading-6 text-slate-600">{body as string}</p>
+          <div key={title as string} className="n-card">
+            <div className="mb-5 flex size-[42px] items-center justify-center rounded-[var(--radius-ctrl)]" style={{ background: "var(--accent-tint)" }}>
+              <Icon className="text-[color:var(--primary)]" size={22} />
+            </div>
+            <h2 className="section-h text-[color:var(--text)]">{title as string}</h2>
+            <p className="mt-2 text-sm leading-6 text-[color:var(--text-2)]">{body as string}</p>
           </div>
         ))}
       </section>

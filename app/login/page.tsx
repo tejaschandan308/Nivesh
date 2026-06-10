@@ -8,7 +8,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<main className="px-4 py-12 text-center text-slate-600">Checking account...</main>}>
+    <Suspense fallback={<main className="px-[clamp(16px,4vw,32px)] py-12 text-center text-[color:var(--text-2)]">Checking account...</main>}>
       <LoginContent />
     </Suspense>
   );
@@ -46,15 +46,15 @@ function LoginContent() {
   }, [router, supabase]);
 
   if (checking) {
-    return <main className="px-4 py-12 text-center text-slate-600">Checking account...</main>;
+    return <main className="px-[clamp(16px,4vw,32px)] py-12 text-center text-[color:var(--text-2)]">Checking account...</main>;
   }
 
   return (
-    <main className="px-4 py-12">
+    <main className="px-[clamp(16px,4vw,32px)] py-12">
       <AuthForm mode="login" initialEmail={initialEmail} />
-      <p className="mt-5 text-center text-sm text-slate-600">
+      <p className="mt-5 text-center text-sm text-[color:var(--text-2)]">
         New to Nivesh?{" "}
-        <Link className="font-medium text-leaf-700" href="/signup">
+        <Link className="font-semibold text-[color:var(--primary)]" href="/signup">
           Create an account
         </Link>
       </p>

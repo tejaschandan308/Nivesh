@@ -1,8 +1,8 @@
 export default function DisclaimerPage() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-12">
-      <h1 className="text-3xl font-semibold text-slate-950">Investment Disclaimer</h1>
-      <div className="mt-6 space-y-4 rounded-lg border border-slate-200 bg-white p-6 text-sm leading-7 text-slate-700">
+    <main className="mx-auto max-w-3xl px-[clamp(16px,4vw,32px)] py-12">
+      <h1 className="page-h text-[color:var(--text)]">Investment Disclaimer</h1>
+      <div className="n-card mt-6 space-y-4 text-sm leading-7 text-[color:var(--text-2)]">
         <p>
           Nivesh provides educational onboarding, portfolio simulations, and AI-assisted explanations. It does not provide personalized investment advice, legal advice, tax advice, or a guarantee of returns.
         </p>
