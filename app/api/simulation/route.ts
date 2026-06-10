@@ -11,6 +11,19 @@ export async function POST(request: Request) {
 
   const body = await request.json();
   const admin = createSupabaseAdminClient();
+  const { data: riskProfile, error: riskError } = await admin
+    .from("risk_profiles")
+    .select("id")
+    .eq("user_id", user.id)
+    .single();
+
+  if (riskError || !riskProfile) {
+    return NextResponse.json(
+      { error: "Please complete the risk assessment before simulating." },
+      { status: 400 }
+    );
+  }
+
   const { data, error: writeError } = await admin
     .from("investment_simulations")
     .insert({

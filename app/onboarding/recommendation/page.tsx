@@ -31,7 +31,7 @@ export default function RecommendationPage() {
       if (!response.ok) {
         setStatus(payload.error || "Unable to generate recommendation");
       } else {
-        setRecommendation(payload.recommendation);
+        setRecommendation(payload.recommendation || payload);
       }
       setLoading(false);
     }

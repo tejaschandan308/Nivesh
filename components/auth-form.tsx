@@ -10,6 +10,7 @@ export function AuthForm({ mode, initialEmail = "" }: { mode: "login" | "signup"
   const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
   const [status, setStatus] = useState<React.ReactNode | null>(null);
+  const [resendStatus, setResendStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
   useEffect(() => {
     setEmail(initialEmail);
@@ -18,6 +19,7 @@ export function AuthForm({ mode, initialEmail = "" }: { mode: "login" | "signup"
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setStatus(null);
+    setResendStatus("idle");
     const supabase = createSupabaseBrowserClient();
 
     const result =
@@ -46,6 +48,18 @@ export function AuthForm({ mode, initialEmail = "" }: { mode: "login" | "signup"
         return;
       }
 
+      if (mode === "login" && message.includes("Email not confirmed")) {
+        setStatus(
+          <>
+            <span>Please confirm your email first. Check your inbox for the confirmation link.</span>
+            <button className="mt-2 block font-semibold underline" type="button" onClick={resendConfirmation}>
+              Resend confirmation email
+            </button>
+          </>
+        );
+        return;
+      }
+
       if (mode === "signup" && message.includes("User already registered")) {
         setStatus(
           <>
@@ -65,6 +79,17 @@ export function AuthForm({ mode, initialEmail = "" }: { mode: "login" | "signup"
 
     router.push(mode === "signup" ? "/onboarding/profile" : "/dashboard");
     router.refresh();
+  }
+
+  async function resendConfirmation() {
+    setResendStatus("sending");
+    const supabase = createSupabaseBrowserClient();
+    const result = await supabase.auth.resend({
+      type: "signup",
+      email
+    });
+
+    setResendStatus(result.error ? "error" : "sent");
   }
 
   async function google() {
@@ -100,7 +125,14 @@ export function AuthForm({ mode, initialEmail = "" }: { mode: "login" | "signup"
             required
           />
         </label>
-        {status ? <p className="rounded-[var(--radius-ctrl)] bg-red-50 px-4 py-3 text-sm text-[color:var(--error)]">{status}</p> : null}
+        {status ? (
+          <div className="rounded-[var(--radius-ctrl)] bg-red-50 px-4 py-3 text-sm text-[color:var(--error)]">
+            {status}
+            {resendStatus === "sending" ? <p className="mt-2 font-semibold">Sending...</p> : null}
+            {resendStatus === "sent" ? <p className="mt-2 font-semibold">Email resent ✓</p> : null}
+            {resendStatus === "error" ? <p className="mt-2 font-semibold">Couldn&apos;t resend email. Try again.</p> : null}
+          </div>
+        ) : null}
         <button className="btn-primary w-full" type="submit">
           {mode === "signup" ? "Sign up" : "Log in"}
         </button>

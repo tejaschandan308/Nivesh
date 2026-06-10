@@ -10,6 +10,19 @@ export async function POST(request: Request) {
 
   const { horizon = "5 years" } = await request.json();
   const admin = createSupabaseAdminClient();
+
+  const existing = await admin
+    .from("recommendations")
+    .select("*")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .single();
+
+  if (!existing.error && existing.data) {
+    return NextResponse.json(existing.data);
+  }
+
   const summary = await getOnboardingSummary(admin, user);
 
   if (!summary.profile || !summary.financialProfile || !summary.riskProfile) {
@@ -37,5 +50,5 @@ export async function POST(request: Request) {
     .single();
 
   if (writeError) return NextResponse.json({ error: writeError.message }, { status: 400 });
-  return NextResponse.json({ recommendation: data });
+  return NextResponse.json(data);
 }

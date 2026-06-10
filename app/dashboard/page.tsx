@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { BarChart3, ClipboardList, Home, RefreshCw, TrendingUp } from "lucide-react";
 import { AllocationCards } from "@/components/allocation-cards";
+import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { formatInr } from "@/lib/sip";
 import { humanizeRiskValue } from "@/lib/risk";
 import type { FinancialProfile, InvestmentSimulation, Profile, Recommendation, RiskProfile } from "@/lib/types";
@@ -25,6 +26,7 @@ function riskBadgeClass(label: string | undefined) {
 export default function DashboardPage() {
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [status, setStatus] = useState<string | null>(null);
+  const [emailStatus, setEmailStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
   useEffect(() => {
     async function load() {
@@ -38,6 +40,30 @@ export default function DashboardPage() {
     }
     load();
   }, []);
+
+  async function sendSummary() {
+    setEmailStatus("sending");
+    const supabase = createSupabaseBrowserClient();
+    const {
+      data: { user }
+    } = await supabase.auth.getUser();
+
+    if (!user?.email) {
+      setEmailStatus("error");
+      return;
+    }
+
+    const response = await fetch("/api/send-summary", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: user.email,
+        simulation: summary?.simulation
+      })
+    });
+
+    setEmailStatus(response.ok ? "sent" : "error");
+  }
 
   if (status) {
     return <main className="mx-auto max-w-4xl px-[clamp(16px,4vw,32px)] py-10"><div className="n-card border-red-200 bg-red-50 text-[color:var(--error)]">{status}</div></main>;
@@ -150,6 +176,10 @@ export default function DashboardPage() {
                     <span className="text-[color:var(--text-2)]">Projected corpus</span>
                     <span className="font-semibold text-[color:var(--text)]">{formatInr(summary.simulation.projected_corpus)}</span>
                   </div>
+                  <button className="btn-outline mt-3 w-full" disabled={emailStatus === "sending" || emailStatus === "sent"} onClick={sendSummary}>
+                    {emailStatus === "sent" ? "Summary sent ✓" : emailStatus === "sending" ? "Sending..." : "Email me this summary"}
+                  </button>
+                  {emailStatus === "error" ? <p className="rounded-[var(--radius-ctrl)] bg-red-50 px-4 py-3 text-sm text-[color:var(--error)]">Couldn&apos;t send email. Try again.</p> : null}
                 </div>
               ) : null}
             </div>
